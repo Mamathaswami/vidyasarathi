@@ -11,7 +11,7 @@ passlib[bcrypt]==1.7.4
 bcrypt==4.1.2
 
 # AI & ML
-googletrans==4.0.0-rc1
+# googletrans==4.0.0-rc1  # conflict httpx, use alternative
 
 
 # Utilities
