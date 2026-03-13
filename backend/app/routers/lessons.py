@@ -8,13 +8,55 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User, Lesson, Subject, Progress, Download
+from fastapi import UploadFile, File
+import os
+import uuid
 from app.schemas import (
-    LessonCreate, LessonUpdate, LessonResponse, 
-    LessonListResponse, DownloadRequest, DownloadResponse
+    LessonCreate, LessonUpdate, LessonResponse, LessonListResponse, 
+    DownloadRequest, DownloadResponse, FileUploadResponse
 )
 from app.auth import get_current_user
 
 router = APIRouter(prefix="/api/lessons", tags=["Lessons"])
+
+
+@router.post("/upload", response_model=FileUploadResponse)
+async def upload_file(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Upload file for lesson content (video, thumbnail, docs)
+    Teachers/Admins only. Max 100MB.
+    """
+    if current_user.role not in ["teacher", "admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only teachers and admins can upload files"
+        )
+    
+    content = await file.read()
+    if len(content) > 100 * 1024 * 1024:  # 100MB
+        raise HTTPException(status_code=413, detail="File too large")
+    
+    upload_dir = os.path.join("..", "static", "uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    
+    ext = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else 'bin'
+    filename = f'{uuid.uuid4()}.{ext}'
+    filepath = os.path.join(upload_dir, filename)
+    
+    with open(filepath, "wb") as f:
+        f.write(content)
+    
+    url = f'/static/uploads/{filename}'
+    return FileUploadResponse(
+        filename=filename,
+        url=url,
+        size=len(content),
+        content_type=file.content_type or "application/octet-stream"
+    )
 
 
 @router.get("", response_model=List[LessonListResponse])

@@ -369,6 +369,13 @@ class SyncPullRequest(BaseModel):
     last_sync: Optional[datetime] = None
 
 
+class FileUploadResponse(BaseModel):
+    filename: str
+    url: str
+    size: int
+    content_type: str
+
+
 class SyncStatus(BaseModel):
     pending_changes: int
     last_sync: Optional[datetime] = None

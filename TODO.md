@@ -1,25 +1,23 @@
-# VidyaSarathi TODO - Final Completion & Run
+# Teacher Content Upload Implementation (YouTube Video Feature)
 
-## 1. Environment Setup ✅
-- [x] Create backend/.env
-- [x] Create frontend/.env  
-- [x] Update TODO.md with progress tracking
+## Progress Tracking
+- [x] Step 1: Setup upload directory and dependencies
+- [x] Step 2: Update backend schemas.py for upload support
+- [x] Step 3: Add file upload endpoint to backend/app/routers/lessons.py
+- [x] Step 4: Update frontend/src/services/api.js with upload function
+- [x] Step 5: Enhance frontend/src/pages/LessonEdit.jsx with file upload UI (drag-drop video/thumbnail/docs)
+- [x] Step 6: Update frontend/src/pages/TeacherDashboard.jsx (add upload quick action)
+- [x] Step 7: Update frontend/src/pages/Lessons.jsx (thumbnails/previews)
+- [ ] Step 8: Test backend endpoints
+- [ ] Step 9: Test frontend integration
+- [ ] Step 10: Full end-to-end test (teacher upload → student view/offline)
+- [ ] Step 9: Test frontend integration
+- [ ] Step 10: Full end-to-end test (teacher upload → student view/offline)
 
-## 2. Backend Setup ✅
-- [x] Install dependencies: \`cd backend && python -m venv venv && venv\\Scripts\\activate && pip install -r requirements.txt\`
-- [x] Run backend: \`python run.py\` (localhost:8000)
+## Video Types Supported
+- MP4, WebM, OGG (HTML5 video formats)
+- Max size: 100MB per video
+- Thumbnail: JPG, PNG (max 2MB)
+- Docs: PDF, DOCX (max 10MB)
 
-## 3. Frontend Setup ✅
-- [x] Install dependencies: \`cd frontend && npm install\`
-- [x] Run frontend: \`npm run dev\` (localhost:5173)
-
-## 4. Verification ✅
-- [x] Test login (student/student123)
-- [x] Test lessons/quizzes (online)
-- [x] Test offline mode (DevTools > Network > Offline)
-- [x] Verify responsive (mobile view)
-- [x] Install PWA
-
-## 5. Completion ✅
-- [x] Mark all complete
-- [x] attempt_completion with demo command
+**Current Step: 1/10**

@@ -49,6 +49,10 @@ app.include_router(progress.router)
 app.include_router(ai.router)
 app.include_router(sync.router)
 
+# Static files for uploads
+from fastapi.staticfiles import StaticFiles
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 
 @app.get("/")
 async def root():

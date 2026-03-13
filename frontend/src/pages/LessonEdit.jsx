@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { lessonsAPI, subjectsAPI } from '../services/api'
-import { FiArrowLeft, FiUpload, FiVideo, FiImage, FiSave, FiEye, FiEyeOff } from 'react-icons/fi'
+import { FiArrowLeft, FiUpload, FiVideo, FiImage, FiSave, FiEye, FiEyeOff, FiCheckCircle, FiXCircle } from 'react-icons/fi'
 
 function LessonEdit() {
   const { user } = useAuth()
@@ -11,6 +11,10 @@ function LessonEdit() {
   const [subjects, setSubjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploadingVideo, setUploadingVideo] = useState(false)
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false)
+  const [videoPreview, setVideoPreview] = useState('')
+  const [thumbnailPreview, setThumbnailPreview] = useState('')
   const [lesson, setLesson] = useState({
     title: '',
     title_translated: {},
@@ -53,6 +57,66 @@ function LessonEdit() {
       console.error('Error fetching data:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDragOver = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
+  const handleVideoDrop = async (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const file = e.dataTransfer.files[0]
+    if (file && file.type.startsWith('video/')) {
+      await uploadFile(file, 'video')
+    }
+  }
+
+  const handleThumbnailDrop = async (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const file = e.dataTransfer.files[0]
+    if (file && file.type.startsWith('image/')) {
+      await uploadFile(file, 'thumbnail')
+    }
+  }
+
+  const handleVideoSelect = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      uploadFile(file, 'video')
+    }
+  }
+
+  const handleThumbnailSelect = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      uploadFile(file, 'thumbnail')
+    }
+  }
+
+  const uploadFile = async (file, type) => {
+    if (type === 'video') setUploadingVideo(true)
+    else setUploadingThumbnail(true)
+    
+    try {
+      const response = await lessonsAPI.uploadFile(file)
+      const { url } = response.data
+      setLesson(prev => ({
+        ...prev,
+        [type === 'video' ? 'video_url' : 'thumbnail']: url
+      }))
+      // Preview
+      const previewUrl = URL.createObjectURL(file)
+      if (type === 'video') setVideoPreview(previewUrl)
+      else setThumbnailPreview(previewUrl)
+    } catch (error) {
+      alert(`Failed to upload ${type}: ${error.response?.data?.detail || error.message}`)
+    } finally {
+      if (type === 'video') setUploadingVideo(false)
+      else setUploadingThumbnail(false)
     }
   }
 

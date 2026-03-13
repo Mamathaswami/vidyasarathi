@@ -108,7 +108,16 @@ export const lessonsAPI = {
   create: (data) => api.post('/lessons', data),
   update: (id, data) => api.put(`/lessons/${id}`, data),
   delete: (id) => api.delete(`/lessons/${id}`),
-  download: (id, contentType) => api.post(`/lessons/${id}/download`, { content_type: contentType })
+  download: (id, contentType) => api.post(`/lessons/${id}/download`, { content_type: contentType }),
+  uploadFile: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post('/lessons/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+  }
 }
 
 // Quizzes API
